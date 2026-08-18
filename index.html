@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Règlement — Le 7ème Ciel ☁️</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --deep:     #0d0720;
+  --void:     #150b30;
+  --violet:   #2a1250;
+  --purple:   #4a2080;
+  --lavender: #8860c8;
+  --blush:    #e8b4cb;
+  --sky:      #7ec8e3;
+  --gold:     #f5d67a;
+  --cloud:    #f0eeff;
+  --white:    #ffffff;
+  --glass:    rgba(255,255,255,0.06);
+  --glass2:   rgba(255,255,255,0.10);
+  --border:   rgba(232,180,203,0.25);
+}
+ 
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--deep);
+  color:var(--cloud);
+  font-family:'Quicksand',sans-serif;
+  font-weight:400;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+ 
+/* ── SCROLL PROGRESS BAR ── */
+#scroll-bar {
+  position:fixed;
+  top:0; left:0;
+  height:2px;
+  width:0%;
+  background:linear-gradient(90deg,var(--lavender),var(--blush),var(--sky),var(--gold));
+  z-index:1000;
+  transition:width 0.1s linear;
+  box-shadow:0 0 8px rgba(232,180,203,0.6);
+}
+ 
+/* ── CANVASES ── */
+#stars-canvas, #particles-canvas {
+  position:fixed; inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+#particles-canvas { z-index:1; }
+ 
+/* ── AURORA ── */
+.aurora {
+  position:fixed;
+  top:0; left:0; right:0;
+  height:35vh;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.aurora-band {
+  position:absolute;
+  width:200%;
+  height:180px;
+  border-radius:50%;
+  filter:blur(60px);
+  opacity:0.15;
+  animation:aurora-drift 12s ease-in-out infinite alternate;
+}
+.aurora-band:nth-child(1) {
+  background:linear-gradient(90deg,transparent,var(--sky),transparent);
+  top:-40px; left:-50%;
+  animation-delay:0s;
+}
+.aurora-band:nth-child(2) {
+  background:linear-gradient(90deg,transparent,var(--blush),transparent);
+  top:20px; left:-20%;
+  animation-delay:3s;
+  animation-duration:16s;
+}
+.aurora-band:nth-child(3) {
+  background:linear-gradient(90deg,transparent,var(--lavender),transparent);
+  top:60px; left:-30%;
+  animation-delay:6s;
+  animation-duration:20s;
+}
+@keyframes aurora-drift {
+  0%   { transform:translateX(0) scaleY(1); }
+  50%  { transform:translateX(8%) scaleY(1.3); }
+  100% { transform:translateX(-5%) scaleY(0.9); }
+}
+ 
+/* ── NEBULA ── */
+.nebula {
+  position:fixed; inset:0;
+  z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 30%,rgba(126,200,227,0.12) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 70%,rgba(232,180,203,0.14) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 50% at 50% 50%,rgba(74,32,128,0.30) 0%,transparent 70%),
+    radial-gradient(ellipse 80% 80% at 50% 50%,rgba(21,11,48,0.95) 0%,transparent 100%);
+  animation:nebula-pulse 20s ease-in-out infinite alternate;
+}
+@keyframes nebula-pulse {
+  0%   { opacity:1; }
+  50%  { opacity:0.8; }
+  100% { opacity:1; }
+}
+ 
+/* ── DRIFTING CLOUDS ── */
+.cloud-svg {
+  position:fixed;
+  pointer-events:none;
+  z-index:1;
+  opacity:0.06;
+  filter:blur(2px);
+}
+.cloud-svg.c1 { bottom:5%;  left:-5%;  width:380px; animation:cloud-drift 35s linear infinite; }
+.cloud-svg.c2 { bottom:12%; right:-8%; width:280px; animation:cloud-drift 50s linear infinite reverse; animation-delay:-15s; }
+.cloud-svg.c3 { bottom:2%;  left:30%;  width:200px; animation:cloud-drift 45s linear infinite; animation-delay:-25s; }
+@keyframes cloud-drift {
+  0%   { transform:translateX(0) translateY(0); }
+  25%  { transform:translateX(30px) translateY(-10px); }
+  50%  { transform:translateX(0) translateY(-5px); }
+  75%  { transform:translateX(-20px) translateY(-12px); }
+  100% { transform:translateX(0) translateY(0); }
+}
+ 
+/* ── LAYOUT ── */
+.wrapper { position:relative; z-index:2; display:flex; min-height:100vh; }
+ 
+/* ── SIDEBAR ── */
+nav.sidebar {
+  position:fixed; top:0; left:0;
+  width:260px; height:100vh;
+  overflow-y:auto;
+  background:rgba(13,7,32,0.88);
+  backdrop-filter:blur(24px);
+  border-right:1px solid var(--border);
+  padding:2rem 0 4rem;
+  z-index:100;
+  scrollbar-width:thin;
+  scrollbar-color:var(--lavender) transparent;
+}
+nav.sidebar::-webkit-scrollbar { width:4px; }
+nav.sidebar::-webkit-scrollbar-thumb { background:var(--lavender); border-radius:2px; }
+ 
+.sidebar-logo {
+  text-align:center;
+  padding:0 1.5rem 2rem;
+  border-bottom:1px solid var(--border);
+  margin-bottom:1.5rem;
+}
+.sidebar-logo .logo-icon {
+  font-size:2.5rem; display:block; margin-bottom:0.4rem;
+  filter:drop-shadow(0 0 12px rgba(245,214,122,0.6));
+  animation:float-logo 4s ease-in-out infinite;
+}
+@keyframes float-logo {
+  0%,100% { transform:translateY(0) rotate(-2deg); }
+  50%     { transform:translateY(-6px) rotate(2deg); }
+}
+.sidebar-logo .logo-title {
+  font-family:'Cinzel',serif; font-size:0.8rem; font-weight:700;
+  letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--gold); line-height:1.3;
+}
+.sidebar-logo .logo-sub {
+  font-size:0.7rem; color:var(--blush);
+  letter-spacing:0.1em; opacity:0.7; margin-top:0.2rem;
+}
+.nav-section-label {
+  font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--lavender); opacity:0.6;
+  padding:0 1.5rem; margin-bottom:0.5rem;
+}
+nav.sidebar a {
+  display:flex; align-items:center; gap:0.6rem;
+  padding:0.6rem 1.5rem; color:rgba(240,238,255,0.65);
+  text-decoration:none; font-size:0.8rem; font-weight:500;
+  letter-spacing:0.02em; transition:all 0.25s ease;
+  border-left:2px solid transparent; margin:0.1rem 0;
+}
+nav.sidebar a:hover, nav.sidebar a.active {
+  color:var(--cloud); background:rgba(138,96,200,0.15);
+  border-left-color:var(--blush);
+}
+nav.sidebar a .nav-emoji { font-size:1rem; flex-shrink:0; filter:grayscale(0.3); }
+nav.sidebar a:hover .nav-emoji { filter:none; }
+ 
+/* ── MAIN ── */
+main { margin-left:260px; flex:1; padding:0 2rem 6rem; max-width:860px; }
+ 
+/* ── HERO ── */
+.hero {
+  text-align:center; padding:5rem 2rem 4rem; position:relative;
+}
+.hero-cloud-top {
+  position:absolute; top:0; left:50%;
+  transform:translateX(-50%); width:600px; height:200px;
+  background:radial-gradient(ellipse 70% 50% at 50% 100%,rgba(138,96,200,0.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  background:rgba(245,214,122,0.10); border:1px solid rgba(245,214,122,0.30);
+  border-radius:20px; padding:0.3rem 1rem; font-size:0.72rem; font-weight:600;
+  letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); margin-bottom:1.5rem;
+  animation:badge-glow 3s ease-in-out infinite alternate;
+}
+@keyframes badge-glow {
+  0%   { box-shadow:0 0 8px rgba(245,214,122,0.2); }
+  100% { box-shadow:0 0 20px rgba(245,214,122,0.5); }
+}
+.hero-title {
+  font-family:'Cinzel',serif;
+  font-size:clamp(2.2rem,5vw,3.8rem);
+  font-weight:900; line-height:1.1; letter-spacing:0.04em;
+  background:linear-gradient(135deg,var(--white) 0%,var(--blush) 40%,var(--sky) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  margin-bottom:1rem;
+  filter:drop-shadow(0 0 30px rgba(232,180,203,0.4));
+  animation:title-shimmer 6s ease-in-out infinite;
+}
+@keyframes title-shimmer {
+  0%,100% { filter:drop-shadow(0 0 30px rgba(232,180,203,0.4)); }
+  50%     { filter:drop-shadow(0 0 50px rgba(126,200,227,0.5)); }
+}
+.hero-sub {
+  font-size:1rem; color:rgba(240,238,255,0.6); font-weight:300;
+  letter-spacing:0.06em; max-width:500px; margin:0 auto 2rem; line-height:1.7;
+}
+.hero-divider {
+  width:120px; height:1px;
+  background:linear-gradient(90deg,transparent,var(--blush),var(--sky),transparent);
+  margin:0 auto; opacity:0.5;
+  animation:divider-pulse 3s ease-in-out infinite;
+}
+@keyframes divider-pulse {
+  0%,100% { width:120px; opacity:0.5; }
+  50%     { width:200px; opacity:0.9; }
+}
+ 
+/* ── WELCOME CARD ── */
+.welcome-card {
+  background:var(--glass); border:1px solid var(--border);
+  border-radius:20px; padding:2rem 2.5rem; margin-bottom:2.5rem;
+  backdrop-filter:blur(10px); position:relative; overflow:hidden;
+}
+.welcome-card::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:180px; height:180px;
+  background:radial-gradient(circle,rgba(126,200,227,0.1) 0%,transparent 70%);
+  pointer-events:none; animation:card-glow-orb 6s ease-in-out infinite alternate;
+}
+@keyframes card-glow-orb {
+  0%   { transform:scale(1) translate(0,0); opacity:1; }
+  100% { transform:scale(1.3) translate(10px,-10px); opacity:0.6; }
+}
+.welcome-card p { font-size:0.9rem; line-height:1.8; color:rgba(240,238,255,0.75); }
+.welcome-card p strong { color:var(--blush); font-weight:600; }
+ 
+/* ── SECTION CARDS ── */
+.section-card {
+  background:var(--glass); border:1px solid var(--border);
+  border-radius:20px; padding:2rem 2.5rem; margin-bottom:2rem;
+  backdrop-filter:blur(10px); position:relative; overflow:hidden;
+  transition:border-color 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease;
+  scroll-margin-top:2rem;
+}
+.section-card::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,transparent 50%);
+  pointer-events:none; border-radius:20px;
+}
+.section-card:hover {
+  border-color:rgba(232,180,203,0.5);
+  transform:translateY(-3px);
+  box-shadow:0 12px 40px rgba(138,96,200,0.15), 0 0 0 1px rgba(232,180,203,0.1);
+}
+ 
+/* animated gradient border on hover */
+.section-card::before {
+  content:''; position:absolute; inset:-1px;
+  border-radius:21px;
+  background:linear-gradient(135deg,var(--lavender),var(--blush),var(--sky),var(--gold),var(--lavender));
+  background-size:300% 300%;
+  opacity:0; transition:opacity 0.4s ease;
+  z-index:-1;
+  animation:gradient-rotate 4s linear infinite;
+}
+.section-card:hover::before { opacity:0.4; }
+@keyframes gradient-rotate {
+  0%   { background-position:0% 50%; }
+  50%  { background-position:100% 50%; }
+  100% { background-position:0% 50%; }
+}
+ 
+.section-header {
+  display:flex; align-items:center; gap:1rem;
+  margin-bottom:1.5rem; padding-bottom:1rem;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.section-icon {
+  font-size:1.6rem;
+  filter:drop-shadow(0 0 8px rgba(245,214,122,0.5));
+  flex-shrink:0;
+  transition:transform 0.3s ease;
+}
+.section-card:hover .section-icon { transform:scale(1.15) rotate(-5deg); }
+.section-title {
+  font-family:'Cinzel',serif; font-size:1.05rem; font-weight:700;
+  color:var(--gold); letter-spacing:0.06em;
+}
+.section-num {
+  font-size:0.65rem; color:var(--lavender); font-weight:600;
+  letter-spacing:0.15em; text-transform:uppercase;
+  display:block; margin-bottom:0.15rem; opacity:0.7;
+}
+ 
+/* ── RULE BLOCKS ── */
+.rule-block { margin-bottom:1.5rem; }
+.rule-block-title {
+  font-size:0.72rem; font-weight:700; letter-spacing:0.14em;
+  text-transform:uppercase; margin-bottom:0.75rem;
+  display:flex; align-items:center; gap:0.5rem;
+}
+.rule-block-title.forbidden { color:#ff8fa3; }
+.rule-block-title.sanction  { color:var(--gold); }
+.rule-block-title.required  { color:var(--sky); }
+ 
+.rule-list { list-style:none; display:flex; flex-direction:column; gap:0.4rem; }
+.rule-list li {
+  font-size:0.85rem; line-height:1.5; color:rgba(240,238,255,0.72);
+  padding:0.4rem 0.75rem; border-radius:8px;
+  background:rgba(255,255,255,0.03);
+  display:flex; align-items:flex-start; gap:0.5rem;
+  transition:background 0.2s, transform 0.2s;
+}
+.rule-list li:hover { background:rgba(255,255,255,0.07); color:rgba(240,238,255,0.95); transform:translateX(4px); }
+.rule-list li .li-icon { flex-shrink:0; opacity:0.8; }
+ 
+/* ── SANCTION SCALE ── */
+.sanction-scale { display:flex; flex-direction:column; gap:0.4rem; }
+.sanction-item {
+  display:flex; align-items:center; gap:0.75rem;
+  padding:0.5rem 0.75rem; border-radius:8px;
+  background:rgba(255,255,255,0.03);
+  font-size:0.83rem; color:rgba(240,238,255,0.75);
+  transition:background 0.2s, transform 0.2s;
+}
+.sanction-item:hover { background:rgba(255,255,255,0.07); transform:translateX(4px); }
+.sanction-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.dot-yellow { background:#f5c518; box-shadow:0 0 6px #f5c518; }
+.dot-orange { background:#ff8c42; box-shadow:0 0 6px #ff8c42; }
+.dot-red    { background:#ff4757; box-shadow:0 0 6px #ff4757; }
+.dot-black  { background:#aaa;    box-shadow:0 0 6px #aaa; }
+.dot-alert  { background:#ff2d55; box-shadow:0 0 10px #ff2d55,0 0 20px rgba(255,45,85,0.4); }
+ 
+.badge {
+  font-size:0.7rem; padding:0.1rem 0.5rem; border-radius:20px;
+  font-weight:700; letter-spacing:0.05em; flex-shrink:0;
+}
+.badge-y { background:rgba(245,197,24,0.15);  color:#f5c518; border:1px solid rgba(245,197,24,0.3); }
+.badge-o { background:rgba(255,140,66,0.15);  color:#ff8c42; border:1px solid rgba(255,140,66,0.3); }
+.badge-r { background:rgba(255,71,87,0.15);   color:#ff4757; border:1px solid rgba(255,71,87,0.3); }
+.badge-b { background:rgba(180,180,180,0.12); color:#ccc;    border:1px solid rgba(180,180,180,0.25); }
+.badge-a { background:rgba(255,45,85,0.15);   color:#ff2d55; border:1px solid rgba(255,45,85,0.4); animation:pulse-red 1.5s ease-in-out infinite; }
+@keyframes pulse-red {
+  0%,100% { box-shadow:0 0 4px rgba(255,45,85,0.4); }
+  50%     { box-shadow:0 0 14px rgba(255,45,85,0.8); }
+}
+ 
+/* ── NSFW NOTE ── */
+.nsfw-note {
+  background:rgba(138,96,200,0.12); border:1px solid rgba(138,96,200,0.3);
+  border-radius:12px; padding:1rem 1.25rem;
+  font-size:0.85rem; color:rgba(240,238,255,0.8); line-height:1.7; margin-bottom:1.25rem;
+}
+ 
+/* ── SPIRIT CARD ── */
+.spirit-card {
+  background:linear-gradient(135deg,rgba(126,200,227,0.08) 0%,rgba(138,96,200,0.12) 50%,rgba(232,180,203,0.08) 100%);
+  border:1px solid rgba(126,200,227,0.25);
+}
+.spirit-list { display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1rem; }
+.spirit-pill {
+  display:inline-flex; align-items:center; gap:0.4rem;
+  background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12);
+  border-radius:20px; padding:0.35rem 0.9rem;
+  font-size:0.82rem; color:rgba(240,238,255,0.8); font-weight:500;
+  transition:background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.spirit-pill:hover {
+  background:rgba(255,255,255,0.12); transform:scale(1.06) translateY(-2px);
+  box-shadow:0 4px 16px rgba(138,96,200,0.3);
+}
+ 
+/* ── RECOURS STEPS ── */
+.recours-steps { display:flex; flex-direction:column; gap:0.6rem; margin-top:0.75rem; }
+.recours-step {
+  display:flex; align-items:flex-start; gap:0.85rem;
+  padding:0.65rem 0.9rem;
+  background:rgba(126,200,227,0.06); border:1px solid rgba(126,200,227,0.15);
+  border-radius:10px; font-size:0.85rem; color:rgba(240,238,255,0.78); line-height:1.5;
+  transition:background 0.2s, transform 0.2s;
+}
+.recours-step:hover { background:rgba(126,200,227,0.1); transform:translateX(4px); }
+.recours-num {
+  background:rgba(126,200,227,0.2); border:1px solid rgba(126,200,227,0.35);
+  border-radius:50%; width:24px; height:24px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cinzel',serif; font-size:0.72rem; font-weight:700;
+  color:var(--sky); flex-shrink:0;
+}
+ 
+/* ── ACCEPTANCE BANNER ── */
+.accept-banner {
+  text-align:center; padding:2.5rem;
+  background:linear-gradient(135deg,rgba(74,32,128,0.3) 0%,rgba(42,18,80,0.5) 50%,rgba(74,32,128,0.3) 100%);
+  border:1px solid rgba(138,96,200,0.35);
+  border-radius:20px; margin-top:3rem; position:relative; overflow:hidden;
+}
+.accept-banner::before {
+  content:''; position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:400px; height:400px;
+  background:radial-gradient(circle,rgba(138,96,200,0.15) 0%,transparent 70%);
+  pointer-events:none; animation:banner-orb 8s ease-in-out infinite alternate;
+}
+@keyframes banner-orb { 0% { transform:translate(-50%,-50%) scale(1); } 100% { transform:translate(-50%,-50%) scale(1.3); } }
+.accept-banner p { font-size:0.9rem; color:rgba(240,238,255,0.7); line-height:1.8; max-width:500px; margin:0 auto 1rem; position:relative; }
+.accept-banner .finale { font-family:'Cinzel',serif; font-size:0.85rem; color:var(--blush); letter-spacing:0.08em; font-style:italic; position:relative; }
+ 
+/* ── TOS ACCEPTANCE SECTION ── */
+.tos-section {
+  margin-top:3rem;
+  background:linear-gradient(135deg,rgba(42,18,80,0.6) 0%,rgba(13,7,32,0.8) 100%);
+  border:1px solid rgba(138,96,200,0.4);
+  border-radius:24px; padding:2.5rem;
+  position:relative; overflow:hidden;
+}
+.tos-section::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,var(--lavender),var(--blush),var(--sky),var(--gold),var(--lavender));
+  background-size:400% 400%;
+  opacity:0.08; border-radius:24px;
+  animation:gradient-rotate 6s linear infinite;
+}
+.tos-title {
+  font-family:'Cinzel',serif; font-size:1.1rem; font-weight:700;
+  color:var(--gold); letter-spacing:0.08em; margin-bottom:0.5rem;
+  text-align:center; position:relative;
+}
+.tos-sub {
+  font-size:0.82rem; color:rgba(240,238,255,0.5); text-align:center;
+  margin-bottom:2rem; position:relative; line-height:1.6;
+}
+.tos-checks { display:flex; flex-direction:column; gap:1rem; position:relative; margin-bottom:2rem; }
+.tos-check-item {
+  display:flex; align-items:flex-start; gap:1rem;
+  padding:1rem 1.25rem; border-radius:14px;
+  background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+  cursor:pointer; transition:all 0.3s ease; user-select:none;
+}
+.tos-check-item:hover { background:rgba(138,96,200,0.12); border-color:rgba(138,96,200,0.3); }
+.tos-check-item.checked { background:rgba(138,96,200,0.15); border-color:rgba(232,180,203,0.4); }
+.tos-checkbox {
+  width:22px; height:22px; border-radius:6px; flex-shrink:0;
+  border:2px solid rgba(138,96,200,0.5);
+  background:transparent; display:flex; align-items:center; justify-content:center;
+  transition:all 0.3s ease; margin-top:1px;
+  font-size:0.85rem;
+}
+.tos-check-item.checked .tos-checkbox {
+  background:var(--lavender); border-color:var(--blush);
+  box-shadow:0 0 12px rgba(138,96,200,0.6);
+  animation:check-pop 0.3s cubic-bezier(0.36,0.07,0.19,0.97) both;
+}
+@keyframes check-pop {
+  0%  { transform:scale(0.8); }
+  60% { transform:scale(1.2); }
+  100%{ transform:scale(1); }
+}
+.tos-check-text { flex:1; }
+.tos-check-label { font-size:0.88rem; font-weight:600; color:rgba(240,238,255,0.85); margin-bottom:0.2rem; }
+.tos-check-desc { font-size:0.75rem; color:rgba(240,238,255,0.45); line-height:1.5; }
+.tos-check-desc a { color:var(--sky); text-decoration:none; transition:color 0.2s; }
+.tos-check-desc a:hover { color:var(--blush); text-decoration:underline; }
+ 
+/* ── ACCEPT BUTTON ── */
+.btn-accept {
+  width:100%; padding:1.1rem 2rem;
+  font-family:'Cinzel',serif; font-size:1rem; font-weight:700;
+  letter-spacing:0.1em; text-transform:uppercase;
+  border:none; border-radius:14px; cursor:pointer;
+  position:relative; overflow:hidden;
+  transition:all 0.4s ease;
+  background:linear-gradient(135deg,rgba(74,32,128,0.6),rgba(138,96,200,0.4));
+  color:rgba(240,238,255,0.4);
+  border:1px solid rgba(138,96,200,0.2);
+}
+.btn-accept.ready {
+  background:linear-gradient(135deg,var(--violet),var(--purple),var(--lavender));
+  color:var(--cloud);
+  border-color:var(--blush);
+  box-shadow:0 0 20px rgba(138,96,200,0.4), 0 0 40px rgba(232,180,203,0.2);
+  animation:btn-breathe 2.5s ease-in-out infinite;
+}
+@keyframes btn-breathe {
+  0%,100% { box-shadow:0 0 20px rgba(138,96,200,0.4),0 0 40px rgba(232,180,203,0.2); }
+  50%     { box-shadow:0 0 30px rgba(138,96,200,0.7),0 0 60px rgba(232,180,203,0.4); }
+}
+.btn-accept.ready:hover {
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 8px 40px rgba(138,96,200,0.6),0 0 80px rgba(232,180,203,0.3);
+}
+.btn-accept::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+  opacity:0; transition:opacity 0.3s;
+}
+.btn-accept.ready:hover::after { opacity:1; }
+.btn-ripple {
+  position:absolute; border-radius:50%;
+  background:rgba(255,255,255,0.3);
+  transform:scale(0); animation:ripple 0.6s linear;
+  pointer-events:none;
+}
+@keyframes ripple { to { transform:scale(4); opacity:0; } }
+.btn-not-ready { font-size:0.78rem; color:rgba(240,238,255,0.35); margin-top:0.75rem; text-align:center; position:relative; }
+ 
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  position:fixed; inset:0; z-index:500;
+  background:rgba(7,3,18,0.85);
+  backdrop-filter:blur(12px);
+  display:flex; align-items:center; justify-content:center;
+  padding:1rem;
+  opacity:0; pointer-events:none;
+  transition:opacity 0.4s ease;
+}
+.modal-overlay.show { opacity:1; pointer-events:all; }
+ 
+.modal-box {
+  background:linear-gradient(160deg,rgba(42,18,80,0.98) 0%,rgba(13,7,32,0.99) 100%);
+  border:1px solid rgba(232,180,203,0.35);
+  border-radius:28px; padding:2.5rem; width:100%; max-width:480px;
+  text-align:center; position:relative; overflow:hidden;
+  transform:scale(0.85) translateY(20px);
+  transition:transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 0 80px rgba(138,96,200,0.3), 0 0 160px rgba(232,180,203,0.1);
+}
+.modal-overlay.show .modal-box { transform:scale(1) translateY(0); }
+ 
+.modal-box::before {
+  content:''; position:absolute; inset:-2px;
+  background:linear-gradient(135deg,var(--lavender),var(--blush),var(--sky),var(--gold),var(--lavender));
+  background-size:400% 400%; border-radius:30px; z-index:-1;
+  animation:gradient-rotate 4s linear infinite;
+}
+.modal-box::after {
+  content:''; position:absolute; inset:1px;
+  background:linear-gradient(160deg,rgba(42,18,80,0.98),rgba(13,7,32,0.99));
+  border-radius:27px; z-index:-1;
+}
+ 
+.modal-star { font-size:3rem; margin-bottom:1rem; display:block; animation:modal-star-spin 6s linear infinite; }
+@keyframes modal-star-spin {
+  0%  { transform:rotate(0deg) scale(1); filter:drop-shadow(0 0 12px rgba(245,214,122,0.6)); }
+  50% { transform:rotate(180deg) scale(1.1); filter:drop-shadow(0 0 24px rgba(245,214,122,1)); }
+  100%{ transform:rotate(360deg) scale(1); filter:drop-shadow(0 0 12px rgba(245,214,122,0.6)); }
+}
+.modal-title {
+  font-family:'Cinzel',serif; font-size:1.3rem; font-weight:900;
+  color:var(--gold); letter-spacing:0.08em; margin-bottom:0.5rem;
+}
+.modal-sub { font-size:0.82rem; color:rgba(240,238,255,0.55); margin-bottom:1.75rem; line-height:1.6; }
+ 
+.modal-code-label {
+  font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--lavender); margin-bottom:0.6rem; font-weight:600;
+}
+.modal-code-box {
+  background:rgba(255,255,255,0.05); border:1px solid rgba(232,180,203,0.4);
+  border-radius:14px; padding:1.1rem 1.5rem; margin-bottom:1.25rem;
+  position:relative; cursor:pointer; transition:all 0.3s ease;
+}
+.modal-code-box:hover { background:rgba(138,96,200,0.15); border-color:var(--blush); }
+.modal-code {
+  font-family:'Cinzel',serif; font-size:2rem; font-weight:900;
+  letter-spacing:0.25em;
+  background:linear-gradient(135deg,var(--gold),var(--blush),var(--sky));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  animation:code-glow 2s ease-in-out infinite alternate;
+}
+@keyframes code-glow {
+  0%   { filter:drop-shadow(0 0 8px rgba(245,214,122,0.5)); }
+  100% { filter:drop-shadow(0 0 20px rgba(126,200,227,0.7)); }
+}
+.modal-copy-hint {
+  font-size:0.7rem; color:rgba(240,238,255,0.35); margin-top:0.35rem;
+}
+.modal-code-box.copied { border-color:var(--sky); }
+.modal-code-box.copied .modal-copy-hint { color:var(--sky); }
+ 
+.modal-info {
+  background:rgba(126,200,227,0.08); border:1px solid rgba(126,200,227,0.2);
+  border-radius:12px; padding:0.85rem 1rem;
+  font-size:0.78rem; color:rgba(240,238,255,0.6); line-height:1.6;
+  text-align:left; margin-bottom:1.25rem;
+}
+.modal-info strong { color:var(--sky); }
+ 
+.modal-close {
+  background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12);
+  border-radius:10px; padding:0.6rem 1.5rem;
+  font-family:'Quicksand',sans-serif; font-size:0.82rem; font-weight:600;
+  color:rgba(240,238,255,0.6); cursor:pointer;
+  transition:all 0.2s ease; letter-spacing:0.05em;
+}
+.modal-close:hover { background:rgba(255,255,255,0.1); color:var(--cloud); }
+ 
+/* ── CONFETTI CANVAS ── */
+#confetti-canvas {
+  position:fixed; inset:0; z-index:490;
+  pointer-events:none;
+}
+ 
+/* ── BACK TO TOP ── */
+#back-top {
+  position:fixed; bottom:2rem; right:2rem;
+  width:44px; height:44px;
+  background:rgba(138,96,200,0.25); border:1px solid var(--border);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:1rem; color:var(--cloud);
+  z-index:200; opacity:0; transform:translateY(10px);
+  transition:opacity 0.3s, transform 0.3s;
+  backdrop-filter:blur(10px); text-decoration:none;
+}
+#back-top.visible { opacity:1; transform:translateY(0); }
+#back-top:hover { background:rgba(138,96,200,0.5); box-shadow:0 0 20px rgba(138,96,200,0.4); }
+ 
+/* ── SEPARATOR ── */
+.sep {
+  width:60px; height:1px;
+  background:linear-gradient(90deg,transparent,var(--lavender),transparent);
+  margin:1.25rem 0; opacity:0.4;
+}
+ 
+/* ── SCROLL REVEAL ── */
+.reveal { opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+ 
+/* ── RESPONSIVE ── */
+@media (max-width:768px) {
+  nav.sidebar { transform:translateX(-260px); transition:transform 0.3s; }
+  nav.sidebar.open { transform:translateX(0); }
+  main { margin-left:0; padding:0 1rem 4rem; }
+  .section-card { padding:1.5rem 1.25rem; }
+  .hamburger { display:flex !important; }
+}
+.hamburger {
+  display:none;
+  position:fixed; top:1rem; left:1rem; z-index:200;
+  background:rgba(13,7,32,0.9); border:1px solid var(--border);
+  border-radius:10px; padding:0.5rem; cursor:pointer; font-size:1.2rem;
+}
+ 
+@media (prefers-reduced-motion:reduce) {
+  .reveal, * { transition:none !important; animation:none !important; }
+}
+</style>
+</head>
+<body>
+ 
+<div id="scroll-bar"></div>
+<canvas id="stars-canvas"></canvas>
+<canvas id="particles-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+ 
+<div class="aurora">
+  <div class="aurora-band"></div>
+  <div class="aurora-band"></div>
+  <div class="aurora-band"></div>
+</div>
+<div class="nebula"></div>
+ 
+<!-- Drifting cloud shapes -->
+<svg class="cloud-svg c1" viewBox="0 0 200 80" fill="white"><ellipse cx="100" cy="55" rx="90" ry="30"/><ellipse cx="70" cy="45" rx="45" ry="35"/><ellipse cx="130" cy="40" rx="40" ry="32"/></svg>
+<svg class="cloud-svg c2" viewBox="0 0 200 80" fill="white"><ellipse cx="100" cy="55" rx="90" ry="30"/><ellipse cx="60" cy="42" rx="50" ry="38"/><ellipse cx="140" cy="44" rx="38" ry="30"/></svg>
+<svg class="cloud-svg c3" viewBox="0 0 200 80" fill="white"><ellipse cx="100" cy="55" rx="90" ry="30"/><ellipse cx="75" cy="43" rx="42" ry="33"/></svg>
+ 
+<div class="hamburger" id="hamburger" onclick="toggleNav()">☰</div>
+ 
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">📖</span>
+    <div class="logo-title">Le 7ème Ciel</div>
+    <div class="logo-sub">✨ Règlement ✨</div>
+  </div>
+  <div class="nav-section-label">Navigation</div>
+  <a href="#bienvenue" class="nav-link"><span class="nav-emoji">✨</span> Bienvenue</a>
+  <a href="#s1"        class="nav-link"><span class="nav-emoji">📜</span> Respect</a>
+  <a href="#s2"        class="nav-link"><span class="nav-emoji">💬</span> Spam & flood</a>
+  <a href="#s3"        class="nav-link"><span class="nav-emoji">🔗</span> Liens & pub</a>
+  <a href="#s4"        class="nav-link"><span class="nav-emoji">🔞</span> Contenu NSFW</a>
+  <a href="#s5"        class="nav-link"><span class="nav-emoji">🔐</span> Vie privée</a>
+  <a href="#s6"        class="nav-link"><span class="nav-emoji">🎭</span> Usurpation</a>
+  <a href="#s7"        class="nav-link"><span class="nav-emoji">🤖</span> Bots & abus</a>
+  <a href="#s8"        class="nav-link"><span class="nav-emoji">🎙</span> Salons vocaux</a>
+  <a href="#s9"        class="nav-link"><span class="nav-emoji">🛡</span> Contournement</a>
+  <a href="#s10"       class="nav-link"><span class="nav-emoji">⚖️</span> Sanctions</a>
+  <a href="#s11"       class="nav-link"><span class="nav-emoji">📩</span> Contestation</a>
+  <a href="#s12"       class="nav-link"><span class="nav-emoji">👮</span> Modération</a>
+  <a href="#s13"       class="nav-link"><span class="nav-emoji">🌟</span> L'esprit</a>
+  <a href="#tos"       class="nav-link"><span class="nav-emoji">🌙</span> Acceptation</a>
+</nav>
+ 
+<!-- MAIN -->
+<div class="wrapper">
+<main>
+ 
+<!-- HERO -->
+<section class="hero" id="bienvenue">
+  <div class="hero-cloud-top"></div>
+  <div class="hero-badge">☁️ &nbsp; Serveur Discord</div>
+  <h1 class="hero-title">Le 7ème Ciel</h1>
+  <p class="hero-sub">Bienvenue parmi les nuages.<br>Un espace bienveillant, joyeux et libre — pour tous.</p>
+  <div class="hero-divider"></div>
+</section>
+ 
+<!-- WELCOME -->
+<div class="welcome-card reveal" id="bienvenue-card">
+  <p>✨ Afin de conserver une communauté <strong>agréable, sûre et conviviale</strong>, chaque membre doit respecter les règles ci-dessous ainsi que les Conditions d'utilisation et règles de Discord.<br><br>En rejoignant le serveur, vous acceptez ce règlement.</p>
+</div>
+ 
+<!-- 1 -->
+<div class="section-card reveal" id="s1">
+  <div class="section-header">
+    <span class="section-icon">📜</span>
+    <div><span class="section-num">Article 1</span><div class="section-title">Respect et comportement</div></div>
+  </div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Harcèlement ou acharnement envers un membre.</li>
+      <li><span class="li-icon">🚫</span> Insultes répétées ou destinées à rabaisser quelqu'un.</li>
+      <li><span class="li-icon">🚫</span> Menaces ou intimidation.</li>
+      <li><span class="li-icon">🚫</span> Propos haineux ou discriminatoires.</li>
+      <li><span class="li-icon">🚫</span> Provocations répétées destinées à créer des conflits.</li>
+      <li><span class="li-icon">🚫</span> Comportement volontairement toxique envers la communauté.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ Sanctions</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-yellow"></div><span class="badge badge-y">Niveau 1</span> 1ère infraction : Avertissement</div>
+      <div class="sanction-item"><div class="sanction-dot dot-orange"></div><span class="badge badge-o">Niveau 2</span> 2ème infraction : Mute temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-red"></div><span class="badge badge-r">Niveau 3</span> 3ème infraction : Exclusion temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-black"></div><span class="badge badge-b">Niveau 4</span> Récidive ou comportement grave : Bannissement définitif</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- 2 -->
+<div class="section-card reveal" id="s2">
+  <div class="section-header">
+    <span class="section-icon">💬</span>
+    <div><span class="section-num">Article 2</span><div class="section-title">Spam, flood et utilisation des salons</div></div>
+  </div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Flood de messages.</li>
+      <li><span class="li-icon">🚫</span> Spam d'emojis, stickers, GIF ou réactions.</li>
+      <li><span class="li-icon">🚫</span> Spam de mentions.</li>
+      <li><span class="li-icon">🚫</span> Abus de @everyone ou @here.</li>
+      <li><span class="li-icon">🚫</span> Utilisation abusive des commandes de bots.</li>
+      <li><span class="li-icon">🚫</span> Perturbation volontaire des conversations.</li>
+      <li><span class="li-icon">🚫</span> Envoi massif de messages destinés à ralentir ou perturber le serveur.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ Sanctions</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-yellow"></div><span class="badge badge-y">Niveau 1</span> 1ère infraction : Avertissement + suppression du contenu</div>
+      <div class="sanction-item"><div class="sanction-dot dot-orange"></div><span class="badge badge-o">Niveau 2</span> 2ème infraction : Mute temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-red"></div><span class="badge badge-r">Niveau 3</span> 3ème infraction : Exclusion temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-alert"></div><span class="badge badge-a">🚨 Immédiat</span> Spam massif ou volontairement perturbateur</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- 3 -->
+<div class="section-card reveal" id="s3">
+  <div class="section-header">
+    <span class="section-icon">🔗</span>
+    <div><span class="section-num">Article 3</span><div class="section-title">Liens, publicité et promotions</div></div>
+  </div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Publicité non autorisée.</li>
+      <li><span class="li-icon">🚫</span> Invitations Discord envoyées sans autorisation.</li>
+      <li><span class="li-icon">🚫</span> Promotion répétée d'un serveur, site, chaîne ou compte.</li>
+      <li><span class="li-icon">🚫</span> Liens malveillants ou frauduleux.</li>
+      <li><span class="li-icon">🚫</span> Tentatives de phishing.</li>
+      <li><span class="li-icon">🚫</span> Tentatives d'arnaque.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ Sanctions</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-yellow"></div><span class="badge badge-y">Niveau 1</span> Publicité non autorisée : Avertissement + suppression</div>
+      <div class="sanction-item"><div class="sanction-dot dot-orange"></div><span class="badge badge-o">Niveau 2</span> Récidive : Mute temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-red"></div><span class="badge badge-r">Niveau 3</span> Spam publicitaire : Exclusion temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-alert"></div><span class="badge badge-a">🚨 Immédiat</span> Phishing, malware ou arnaque : Bannissement immédiat</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- 4 -->
+<div class="section-card reveal" id="s4">
+  <div class="section-header">
+    <span class="section-icon">🔞</span>
+    <div><span class="section-num">Article 4</span><div class="section-title">Contenu NSFW</div></div>
+  </div>
+  <div class="nsfw-note">Le contenu NSFW est <strong>autorisé</strong> sur Le 7ème Ciel, uniquement dans les salons explicitement prévus à cet effet, dans le respect strict des conditions ci-dessous.</div>
+  <div class="rule-block">
+    <div class="rule-block-title required">⚠️ Conditions obligatoires</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🔞</span> Le contenu doit être publié uniquement dans les salons NSFW.</li>
+      <li><span class="li-icon">📜</span> Le contenu doit respecter les CGU et les règles de Discord.</li>
+      <li><span class="li-icon">🚫</span> Aucun contenu impliquant des mineurs, même fictifs.</li>
+      <li><span class="li-icon">🚫</span> Aucun contenu sexuel non consenti, violent ou illégal.</li>
+      <li><span class="li-icon">🚫</span> Aucun contenu visant à exploiter, harceler ou humilier.</li>
+      <li><span class="li-icon">🚫</span> Le NSFW ne doit jamais être publié hors salon dédié.</li>
+      <li><span class="li-icon">🚫</span> Le contournement des restrictions NSFW de Discord est interdit.</li>
+      <li><span class="li-icon">👥</span> Les restrictions d'âge de Discord doivent être respectées.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ NSFW dans un mauvais salon</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-yellow"></div><span class="badge badge-y">Niveau 1</span> 1ère infraction : Avertissement + suppression</div>
+      <div class="sanction-item"><div class="sanction-dot dot-orange"></div><span class="badge badge-o">Niveau 2</span> 2ème infraction : Mute temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-red"></div><span class="badge badge-r">Niveau 3</span> 3ème infraction : Exclusion temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-black"></div><span class="badge badge-b">Niveau 4</span> Récidive : Bannissement possible</div>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">🚨 Contenu interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚨</span> Tout contenu interdit par Discord ou par la loi peut entraîner un bannissement immédiat, sans obligation de passer par les sanctions précédentes. Un signalement à Discord peut également être effectué.</li>
+    </ul>
+  </div>
+</div>
+ 
+<!-- 5 -->
+<div class="section-card reveal" id="s5">
+  <div class="section-header">
+    <span class="section-icon">🔐</span>
+    <div><span class="section-num">Article 5</span><div class="section-title">Vie privée et données personnelles</div></div>
+  </div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Publier les informations personnelles d'un membre sans son consentement.</li>
+      <li><span class="li-icon">🚫</span> Doxxing.</li>
+      <li><span class="li-icon">🚫</span> Diffuser une adresse, un numéro de téléphone ou toute autre information privée.</li>
+      <li><span class="li-icon">🚫</span> Partager des conversations privées dans le but de nuire à quelqu'un.</li>
+      <li><span class="li-icon">🚫</span> Demander les mots de passe ou codes de connexion d'un membre.</li>
+      <li><span class="li-icon">🚫</span> Menacer quelqu'un avec ses informations personnelles.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ Sanctions</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-yellow"></div><span class="badge badge-y">Niveau 1</span> Infraction mineure : Avertissement / Mute</div>
+      <div class="sanction-item"><div class="sanction-dot dot-red"></div><span class="badge badge-r">Niveau 3</span> Divulgation volontaire : Exclusion ou Bannissement</div>
+      <div class="sanction-item"><div class="sanction-dot dot-alert"></div><span class="badge badge-a">🚨 Immédiat</span> Doxxing ou mise en danger d'un membre</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- 6 -->
+<div class="section-card reveal" id="s6">
+  <div class="section-header">
+    <span class="section-icon">🎭</span>
+    <div><span class="section-num">Article 6</span><div class="section-title">Usurpation d'identité</div></div>
+  </div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Se faire passer pour un membre du staff.</li>
+      <li><span class="li-icon">🚫</span> Se faire passer pour un autre membre.</li>
+      <li><span class="li-icon">🚫</span> Utiliser un pseudo, avatar ou identité pour tromper les utilisateurs.</li>
+      <li><span class="li-icon">🚫</span> Se faire passer pour une personne afin d'obtenir des informations ou de l'argent.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ Sanctions</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-yellow"></div><span class="badge badge-y">Niveau 1</span> 1ère infraction : Avertissement + demande de modification</div>
+      <div class="sanction-item"><div class="sanction-dot dot-orange"></div><span class="badge badge-o">Niv. 2-3</span> Récidive : Mute / Exclusion temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-alert"></div><span class="badge badge-a">🚨 Immédiat</span> Usurpation à des fins d'arnaque ou de nuisance</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- 7 -->
+<div class="section-card reveal" id="s7">
+  <div class="section-header">
+    <span class="section-icon">🤖</span>
+    <div><span class="section-num">Article 7</span><div class="section-title">Bots, automatisation et abus techniques</div></div>
+  </div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Spam de commandes.</li>
+      <li><span class="li-icon">🚫</span> Exploitation volontaire de bugs.</li>
+      <li><span class="li-icon">🚫</span> Tentatives de faire dysfonctionner le serveur.</li>
+      <li><span class="li-icon">🚫</span> Raid ou tentative de raid.</li>
+      <li><span class="li-icon">🚫</span> Utilisation d'outils visant à perturber la communauté.</li>
+      <li><span class="li-icon">🚫</span> Contournement volontaire des systèmes de modération.</li>
+      <li><span class="li-icon">🚫</span> Attaques ou tentatives d'attaque contre les services du serveur.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ Sanctions</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-yellow"></div><span class="badge badge-y">Niveau 1</span> Abus léger : Avertissement</div>
+      <div class="sanction-item"><div class="sanction-dot dot-orange"></div><span class="badge badge-o">Niv. 2-3</span> Récidive : Mute / Exclusion temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-alert"></div><span class="badge badge-a">🚨 Immédiat</span> Raid, attaque ou perturbation volontaire</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- 8 -->
+<div class="section-card reveal" id="s8">
+  <div class="section-header">
+    <span class="section-icon">🎙</span>
+    <div><span class="section-num">Article 8</span><div class="section-title">Salons vocaux</div></div>
+  </div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Crier volontairement dans le microphone.</li>
+      <li><span class="li-icon">🚫</span> Diffuser volontairement des sons extrêmement forts.</li>
+      <li><span class="li-icon">🚫</span> Utiliser un soundboard pour harceler les membres.</li>
+      <li><span class="li-icon">🚫</span> Perturber volontairement une conversation.</li>
+      <li><span class="li-icon">🚫</span> Rejoindre et quitter un salon de manière répétée pour déranger.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ Sanctions</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-yellow"></div><span class="badge badge-y">Niveau 1</span> 1ère infraction : Avertissement</div>
+      <div class="sanction-item"><div class="sanction-dot dot-orange"></div><span class="badge badge-o">Niveau 2</span> 2ème infraction : Mute vocal temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-red"></div><span class="badge badge-r">Niveau 3</span> 3ème infraction : Exclusion temporaire</div>
+      <div class="sanction-item"><div class="sanction-dot dot-black"></div><span class="badge badge-b">Niveau 4</span> Harcèlement ou perturbation répétée : Bannissement possible</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- 9 -->
+<div class="section-card reveal" id="s9">
+  <div class="section-header">
+    <span class="section-icon">🛡</span>
+    <div><span class="section-num">Article 9</span><div class="section-title">Contournement des sanctions</div></div>
+  </div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Utiliser un autre compte pour contourner un bannissement.</li>
+      <li><span class="li-icon">🚫</span> Demander à quelqu'un de contourner une sanction à sa place.</li>
+      <li><span class="li-icon">🚫</span> Rejoindre le serveur avec un compte secondaire après un bannissement.</li>
+      <li><span class="li-icon">🚫</span> Utiliser un VPN ou toute autre méthode pour contourner une sanction.</li>
+    </ul>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title sanction">⚖️ Sanction</div>
+    <div class="sanction-scale">
+      <div class="sanction-item"><div class="sanction-dot dot-alert"></div><span class="badge badge-a">🔨 Immédiat</span> Bannissement immédiat du compte concerné. Le compte principal peut également être sanctionné.</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- 10 -->
+<div class="section-card reveal" id="s10">
+  <div class="section-header">
+    <span class="section-icon">⚖️</span>
+    <div><span class="section-num">Article 10</span><div class="section-title">Système général de sanctions</div></div>
+  </div>
+  <p style="font-size:0.85rem;color:rgba(240,238,255,0.65);line-height:1.7;margin-bottom:1.25rem;">Les sanctions sont adaptées à la gravité de l'infraction, sa répétition, les antécédents du membre, le contexte, l'intention et les conséquences du comportement.</p>
+  <div class="sanction-scale">
+    <div class="sanction-item" style="padding:0.75rem;border-radius:10px;background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.2);">
+      <div class="sanction-dot dot-yellow"></div>
+      <div><div style="font-weight:700;color:#f5c518;font-size:0.82rem;margin-bottom:0.2rem;">🟡 Niveau 1 — Avertissement</div><div style="font-size:0.8rem;color:rgba(240,238,255,0.6);">Infractions mineures ou première erreur.</div></div>
+    </div>
+    <div class="sanction-item" style="padding:0.75rem;border-radius:10px;background:rgba(255,140,66,0.08);border:1px solid rgba(255,140,66,0.2);">
+      <div class="sanction-dot dot-orange"></div>
+      <div><div style="font-weight:700;color:#ff8c42;font-size:0.82rem;margin-bottom:0.2rem;">🟠 Niveau 2 — Restriction temporaire</div><div style="font-size:0.8rem;color:rgba(240,238,255,0.6);">Mute textuel, vocal ou autre restriction temporaire.</div></div>
+    </div>
+    <div class="sanction-item" style="padding:0.75rem;border-radius:10px;background:rgba(255,71,87,0.08);border:1px solid rgba(255,71,87,0.2);">
+      <div class="sanction-dot dot-red"></div>
+      <div><div style="font-weight:700;color:#ff4757;font-size:0.82rem;margin-bottom:0.2rem;">🔴 Niveau 3 — Exclusion temporaire</div><div style="font-size:0.8rem;color:rgba(240,238,255,0.6);">Le membre est temporairement exclu du serveur.</div></div>
+    </div>
+    <div class="sanction-item" style="padding:0.75rem;border-radius:10px;background:rgba(180,180,180,0.06);border:1px solid rgba(180,180,180,0.15);">
+      <div class="sanction-dot dot-black"></div>
+      <div><div style="font-weight:700;color:#ccc;font-size:0.82rem;margin-bottom:0.2rem;">⚫ Niveau 4 — Bannissement</div><div style="font-size:0.8rem;color:rgba(240,238,255,0.6);">Le membre est définitivement exclu du serveur.</div></div>
+    </div>
+    <div class="sanction-item" style="padding:0.75rem;border-radius:10px;background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.35);">
+      <div class="sanction-dot dot-alert"></div>
+      <div><div style="font-weight:700;color:#ff2d55;font-size:0.82rem;margin-bottom:0.3rem;">🚨 Niveau exceptionnel — Bannissement immédiat</div><div style="font-size:0.79rem;color:rgba(240,238,255,0.6);line-height:1.6;">Doxxing · Phishing · Arnaque · Raid · Attaque volontaire · Contenu grave · Menaces graves · Contournement de bannissement</div></div>
+    </div>
+  </div>
+  <p style="margin-top:1rem;font-size:0.78rem;color:rgba(232,180,203,0.7);font-style:italic;">⚠️ Le staff n'est pas obligé de suivre les niveaux dans l'ordre. Une infraction grave peut directement entraîner une sanction élevée.</p>
+</div>
+ 
+<!-- 11 -->
+<div class="section-card reveal" id="s11">
+  <div class="section-header">
+    <span class="section-icon">📩</span>
+    <div><span class="section-num">Article 11</span><div class="section-title">Contestation d'une sanction</div></div>
+  </div>
+  <p style="font-size:0.85rem;color:rgba(240,238,255,0.65);line-height:1.7;margin-bottom:1.25rem;">Chaque membre sanctionné peut demander une révision de sa sanction. Une demande de recours doit rester respectueuse.</p>
+  <div class="rule-block">
+    <div class="rule-block-title required">📬 Pour effectuer un recours</div>
+    <div class="recours-steps">
+      <div class="recours-step"><div class="recours-num">1</div> Contacter un membre du staff.</div>
+      <div class="recours-step"><div class="recours-num">2</div> Expliquer calmement la situation.</div>
+      <div class="recours-step"><div class="recours-num">3</div> Fournir les éléments permettant de réexaminer la sanction.</div>
+      <div class="recours-step"><div class="recours-num">4</div> Attendre la décision du staff.</div>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="rule-block">
+    <div class="rule-block-title forbidden">❌ Pendant un recours — Interdit</div>
+    <ul class="rule-list">
+      <li><span class="li-icon">🚫</span> Harceler le staff.</li>
+      <li><span class="li-icon">🚫</span> Menacer un modérateur.</li>
+      <li><span class="li-icon">🚫</span> Faire pression sur les autres membres.</li>
+      <li><span class="li-icon">🚫</span> Créer volontairement un conflit public.</li>
+      <li><span class="li-icon">🚫</span> Contourner la sanction pendant son examen.</li>
+      <li><span class="li-icon">🚫</span> Faire du raid contre le serveur ou le staff pour contester une décision.</li>
+    </ul>
+  </div>
+  <p style="margin-top:1rem;font-size:0.8rem;color:rgba(240,238,255,0.55);font-style:italic;">Après examen, une sanction peut être maintenue, réduite ou annulée.</p>
+</div>
+ 
+<!-- 12 -->
+<div class="section-card reveal" id="s12">
+  <div class="section-header">
+    <span class="section-icon">👮</span>
+    <div><span class="section-num">Article 12</span><div class="section-title">Pouvoir de modération</div></div>
+  </div>
+  <p style="font-size:0.85rem;color:rgba(240,238,255,0.65);line-height:1.7;margin-bottom:1rem;">L'équipe de modération peut :</p>
+  <ul class="rule-list">
+    <li><span class="li-icon">🗑</span> Supprimer un contenu contraire au règlement.</li>
+    <li><span class="li-icon">🟡</span> Avertir un membre.</li>
+    <li><span class="li-icon">🔇</span> Appliquer une restriction temporaire.</li>
+    <li><span class="li-icon">🔴</span> Exclure temporairement un membre.</li>
+    <li><span class="li-icon">⚫</span> Bannir définitivement un membre.</li>
+    <li><span class="li-icon">🛡</span> Prendre des mesures préventives lorsqu'une situation présente un risque pour la communauté.</li>
+  </ul>
+  <p style="margin-top:1rem;font-size:0.8rem;color:rgba(240,238,255,0.5);font-style:italic;">Les modérateurs doivent, autant que possible, expliquer les raisons d'une sanction.</p>
+</div>
+ 
+<!-- 13 -->
+<div class="section-card spirit-card reveal" id="s13">
+  <div class="section-header">
+    <span class="section-icon">🌟</span>
+    <div><span class="section-num">Article 13</span><div class="section-title">L'esprit du 7ème Ciel</div></div>
+  </div>
+  <p style="font-size:0.9rem;color:rgba(240,238,255,0.75);line-height:1.8;margin-bottom:1.25rem;">Le règlement n'a pas pour objectif de transformer Le 7ème Ciel en tribunal céleste. ☁️⚖️<br>Le but est simplement de permettre à chacun de :</p>
+  <div class="spirit-list">
+    <span class="spirit-pill">💬 Discuter</span>
+    <span class="spirit-pill">😂 Rire</span>
+    <span class="spirit-pill">🎮 Partager ses passions</span>
+    <span class="spirit-pill">🤝 Rencontrer de nouvelles personnes</span>
+    <span class="spirit-pill">✨ Profiter d'une bonne ambiance</span>
+  </div>
+  <p style="margin-top:1.5rem;font-size:0.85rem;color:rgba(240,238,255,0.6);line-height:1.8;font-style:italic;">Respectez les autres, respectez Discord et profitez du voyage vers le 7ème Ciel. ☁️✨</p>
+</div>
+ 
+<!-- ACCEPTANCE BANNER -->
+<div class="accept-banner reveal">
+  <div style="font-size:2rem;margin-bottom:1rem;filter:drop-shadow(0 0 12px rgba(245,214,122,0.5))">📌</div>
+  <p>En restant sur <strong style="color:var(--gold)">Le 7ème Ciel</strong>, chaque membre reconnaît avoir pris connaissance du présent règlement et accepte de le respecter.</p>
+  <p class="finale">☁️ Que votre séjour parmi les nuages soit agréable. ☁️</p>
+</div>
+ 
+<!-- ── TOS ACCEPTANCE ── -->
+<div class="tos-section reveal" id="tos">
+  <div class="tos-title">🌙 Acceptation officielle</div>
+  <p class="tos-sub">Cochez les trois cases pour recevoir votre code d'accès au serveur.<br>Ce code sera demandé par le bot à votre arrivée.</p>
+ 
+  <div class="tos-checks">
+    <div class="tos-check-item" id="chk1" onclick="toggleCheck(1)">
+      <div class="tos-checkbox" id="box1"></div>
+      <div class="tos-check-text">
+        <div class="tos-check-label">☁️ Règlement du 7ème Ciel</div>
+        <div class="tos-check-desc">J'ai lu et j'accepte l'intégralité du règlement du serveur Le 7ème Ciel tel que présenté sur cette page.</div>
+      </div>
+    </div>
+    <div class="tos-check-item" id="chk2" onclick="toggleCheck(2)">
+      <div class="tos-checkbox" id="box2"></div>
+      <div class="tos-check-text">
+        <div class="tos-check-label">📋 Conditions d'utilisation Discord</div>
+        <div class="tos-check-desc">J'accepte les <a href="https://discord.com/terms" target="_blank" onclick="event.stopPropagation()">Conditions d'utilisation de Discord</a> et je confirme avoir l'âge requis pour utiliser la plateforme.</div>
+      </div>
+    </div>
+    <div class="tos-check-item" id="chk3" onclick="toggleCheck(3)">
+      <div class="tos-checkbox" id="box3"></div>
+      <div class="tos-check-text">
+        <div class="tos-check-label">🔒 Politique de confidentialité Discord</div>
+        <div class="tos-check-desc">J'accepte la <a href="https://discord.com/privacy" target="_blank" onclick="event.stopPropagation()">Politique de confidentialité de Discord</a> et la gestion de mes données par la plateforme.</div>
+      </div>
+    </div>
+  </div>
+ 
+  <button class="btn-accept" id="btn-accept" onclick="handleAccept(event)" disabled>
+    ✨ &nbsp; J'accepte et je rejoins le 7ème Ciel
+  </button>
+  <p class="btn-not-ready" id="btn-hint">Cochez les 3 cases pour activer le bouton</p>
+</div>
+ 
+</main>
+</div>
+ 
+<!-- BACK TO TOP -->
+<a href="#bienvenue" id="back-top" title="Haut de page">↑</a>
+ 
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <span class="modal-star">✨</span>
+    <div class="modal-title">Bienvenue au 7ème Ciel !</div>
+    <p class="modal-sub">Vous avez accepté l'ensemble des conditions.<br>Voici votre <strong style="color:var(--gold)">code d'accès</strong> — notez-le bien !</p>
+ 
+    <div class="modal-code-label">Votre code d'accès</div>
+    <div class="modal-code-box" id="code-box" onclick="copyCode()" title="Cliquer pour copier">
+      <div class="modal-code" id="access-code">––</div>
+      <div class="modal-copy-hint" id="copy-hint">🖱 Cliquer pour copier</div>
+    </div>
+ 
+    <div class="modal-info">
+      <strong>Comment l'utiliser ?</strong><br>
+      Donnez ce code au bot de vérification du serveur avec la commande :<br>
+      <code style="display:inline-block;margin-top:0.4rem;padding:0.2rem 0.5rem;background:rgba(0,0,0,0.3);border-radius:6px;font-size:0.85rem;color:var(--sky);">/verify <span id="code-inline">CODE</span></code><br><br>
+      ⚠️ Ce code est <strong>unique à votre session</strong>. Il sera validé par le bot une fois le système connecté.
+    </div>
+ 
+    <button class="modal-close" onclick="closeModal()">Fermer ✕</button>
+  </div>
+</div>
+ 
+<script>
+// ── GÉNÉRER LE CODE DE SESSION ──────────────────────────────────────────
+function generateCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '7C-';
+  for (let i = 0; i < 3; i++) code += chars[Math.floor(Math.random()*chars.length)];
+  code += '-';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+const SESSION_CODE = generateCode();
+ 
+// ── SCROLL PROGRESS ──────────────────────────────────────────────────────
+const scrollBar = document.getElementById('scroll-bar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  scrollBar.style.width = pct + '%';
+});
+ 
+// ── STARFIELD ────────────────────────────────────────────────────────────
+const sc = document.getElementById('stars-canvas');
+const sx = sc.getContext('2d');
+let stars=[], W, H;
+ 
+function resize() {
+  W = sc.width  = window.innerWidth;
+  H = sc.height = window.innerHeight;
+}
+function initStars() {
+  stars=[];
+  const count = Math.floor((W*H)/3200);
+  for(let i=0;i<count;i++) stars.push({
+    x:Math.random()*W, y:Math.random()*H,
+    r:Math.random()*1.5+0.2,
+    speed:Math.random()*0.008+0.002,
+    phase:Math.random()*Math.PI*2,
+    color: Math.random() > 0.85 ? `${Math.floor(Math.random()*100+155)},${Math.floor(Math.random()*100+155)},255` : '255,255,255'
+  });
+}
+ 
+// Shooting stars
+let meteors=[];
+function spawnMeteor() {
+  meteors.push({ x:Math.random()*W*1.5, y:-20, vx:-4-Math.random()*4, vy:3+Math.random()*3, life:1, maxLife:60+Math.random()*40, len:80+Math.random()*120 });
+}
+setInterval(spawnMeteor, 2800+Math.random()*2000);
+ 
+let t=0;
+function loopStars() {
+  t++;
+  sx.clearRect(0,0,W,H);
+  // Stars
+  for(const s of stars){
+    const a=0.25+0.75*(0.5+0.5*Math.sin(t*s.speed+s.phase));
+    sx.beginPath(); sx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    sx.fillStyle=`rgba(${s.color},${a*0.9})`; sx.fill();
+  }
+  // Meteors
+  meteors=meteors.filter(m=>{
+    m.x+=m.vx; m.y+=m.vy; m.life--;
+    const alpha=(m.life/m.maxLife)*0.85;
+    const grad=sx.createLinearGradient(m.x,m.y,m.x-m.vx*(m.len/5),m.y-m.vy*(m.len/5));
+    grad.addColorStop(0,`rgba(255,255,255,${alpha})`);
+    grad.addColorStop(0.5,`rgba(200,220,255,${alpha*0.5})`);
+    grad.addColorStop(1,`rgba(138,96,200,0)`);
+    sx.beginPath(); sx.moveTo(m.x,m.y);
+    sx.lineTo(m.x-m.vx*(m.len/5),m.y-m.vy*(m.len/5));
+    sx.strokeStyle=grad; sx.lineWidth=1.5; sx.stroke();
+    return m.life>0;
+  });
+  requestAnimationFrame(loopStars);
+}
+window.addEventListener('resize',()=>{resize();initStars();});
+resize(); initStars(); loopStars();
+ 
+// ── PARTICLES ────────────────────────────────────────────────────────────
+const pc=document.getElementById('particles-canvas');
+const px=pc.getContext('2d');
+pc.width=window.innerWidth; pc.height=window.innerHeight;
+window.addEventListener('resize',()=>{pc.width=window.innerWidth;pc.height=window.innerHeight;});
+ 
+let particles=[];
+const pColors=['rgba(232,180,203','rgba(126,200,227','rgba(245,214,122','rgba(240,238,255'];
+function spawnParticle(){
+  particles.push({
+    x:Math.random()*pc.width,
+    y:pc.height+10,
+    vy:-(0.3+Math.random()*0.6),
+    vx:(Math.random()-0.5)*0.4,
+    r:1+Math.random()*2.5,
+    alpha:0.6+Math.random()*0.4,
+    fade:0.003+Math.random()*0.004,
+    color:pColors[Math.floor(Math.random()*pColors.length)]
+  });
+}
+setInterval(spawnParticle,400);
+ 
+function loopParticles(){
+  px.clearRect(0,0,pc.width,pc.height);
+  particles=particles.filter(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.alpha-=p.fade;
+    if(p.alpha<=0) return false;
+    px.beginPath(); px.arc(p.x,p.y,p.r,0,Math.PI*2);
+    px.fillStyle=`${p.color},${p.alpha})`; px.fill();
+    return true;
+  });
+  requestAnimationFrame(loopParticles);
+}
+loopParticles();
+ 
+// ── SCROLL REVEAL ────────────────────────────────────────────────────────
+const revEls=document.querySelectorAll('.reveal');
+const revObs=new IntersectionObserver(
+  en=>en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),
+  {threshold:0.07}
+);
+revEls.forEach(el=>revObs.observe(el));
+ 
+// ── ACTIVE NAV ───────────────────────────────────────────────────────────
+const secs=document.querySelectorAll('[id]');
+const navLinks=document.querySelectorAll('.nav-link');
+const backTop=document.getElementById('back-top');
+const navObs=new IntersectionObserver(
+  en=>en.forEach(e=>{
+    if(e.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      const a=document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+      if(a)a.classList.add('active');
+    }
+  }),
+  {rootMargin:'-25% 0px -65% 0px'}
+);
+secs.forEach(s=>navObs.observe(s));
+window.addEventListener('scroll',()=>{ backTop.classList.toggle('visible',window.scrollY>400); });
+ 
+// ── MOBILE NAV ───────────────────────────────────────────────────────────
+function toggleNav(){ document.getElementById('sidebar').classList.toggle('open'); }
+document.addEventListener('click',e=>{ if(e.target.closest('.nav-link')) document.getElementById('sidebar').classList.remove('open'); });
+ 
+// ── CHECKBOXES ───────────────────────────────────────────────────────────
+const checks={1:false,2:false,3:false};
+function toggleCheck(n){
+  checks[n]=!checks[n];
+  const item=document.getElementById('chk'+n);
+  const box=document.getElementById('box'+n);
+  item.classList.toggle('checked',checks[n]);
+  box.textContent=checks[n]?'✓':'';
+  const all=checks[1]&&checks[2]&&checks[3];
+  const btn=document.getElementById('btn-accept');
+  const hint=document.getElementById('btn-hint');
+  btn.disabled=!all;
+  btn.classList.toggle('ready',all);
+  hint.style.display=all?'none':'block';
+}
+ 
+// ── ACCEPT BUTTON ────────────────────────────────────────────────────────
+function handleAccept(e){
+  if(!checks[1]||!checks[2]||!checks[3]) return;
+  // Ripple
+  const btn=e.currentTarget;
+  const r=document.createElement('span');
+  r.className='btn-ripple';
+  const rect=btn.getBoundingClientRect();
+  const sz=Math.max(rect.width,rect.height);
+  r.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-rect.left-sz/2}px;top:${e.clientY-rect.top-sz/2}px;`;
+  btn.appendChild(r);
+  setTimeout(()=>r.remove(),700);
+  // Show modal after ripple
+  setTimeout(()=>{
+    document.getElementById('access-code').textContent=SESSION_CODE;
+    document.getElementById('code-inline').textContent=SESSION_CODE;
+    document.getElementById('modal').classList.add('show');
+    launchConfetti();
+  },300);
+}
+ 
+// ── COPY CODE ────────────────────────────────────────────────────────────
+function copyCode(){
+  navigator.clipboard.writeText(SESSION_CODE).then(()=>{
+    const box=document.getElementById('code-box');
+    const hint=document.getElementById('copy-hint');
+    box.classList.add('copied');
+    hint.textContent='✅ Code copié !';
+    setTimeout(()=>{ box.classList.remove('copied'); hint.textContent='🖱 Cliquer pour copier'; },2500);
+  });
+}
+ 
+// ── CLOSE MODAL ──────────────────────────────────────────────────────────
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+}
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeModal(); });
+ 
+// ── CONFETTI ─────────────────────────────────────────────────────────────
+const cc=document.getElementById('confetti-canvas');
+const cx=cc.getContext('2d');
+cc.width=window.innerWidth; cc.height=window.innerHeight;
+window.addEventListener('resize',()=>{cc.width=window.innerWidth;cc.height=window.innerHeight;});
+ 
+let confettiPieces=[];
+const cColors=['#f5d67a','#e8b4cb','#7ec8e3','#8860c8','#ffffff','#ff8fa3'];
+function launchConfetti(){
+  for(let i=0;i<120;i++){
+    confettiPieces.push({
+      x:Math.random()*cc.width, y:-10,
+      vx:(Math.random()-0.5)*8, vy:2+Math.random()*6,
+      r:4+Math.random()*6, rot:Math.random()*360,
+      rotV:(Math.random()-0.5)*8, color:cColors[Math.floor(Math.random()*cColors.length)],
+      life:1, shape:Math.random()>0.5?'rect':'circle'
+    });
+  }
+  animConfetti();
+}
+function animConfetti(){
+  if(!confettiPieces.length) return;
+  cx.clearRect(0,0,cc.width,cc.height);
+  confettiPieces=confettiPieces.filter(c=>{
+    c.x+=c.vx; c.y+=c.vy; c.vy+=0.15; c.rot+=c.rotV; c.life-=0.012;
+    if(c.life<=0||c.y>cc.height+20) return false;
+    cx.save(); cx.translate(c.x,c.y); cx.rotate(c.rot*Math.PI/180);
+    cx.globalAlpha=c.life; cx.fillStyle=c.color;
+    if(c.shape==='rect') cx.fillRect(-c.r/2,-c.r/2,c.r,c.r*0.5);
+    else { cx.beginPath(); cx.arc(0,0,c.r/2,0,Math.PI*2); cx.fill(); }
+    cx.restore();
+    return true;
+  });
+  if(confettiPieces.length) requestAnimationFrame(animConfetti);
+  else cx.clearRect(0,0,cc.width,cc.height);
+}
+</script>
+</body>
+</html>
+ 
